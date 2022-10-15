@@ -29,7 +29,7 @@ namespace API_BE_HF.Core
         /// <param name="as_language"></param>
         /// <returns></returns>
         public static Return fns_cliente(IConfiguration ao_config, string as_name,
-           string as_ci, int ai_channel, int ai_companyCode, string as_language)
+           string as_ci, int ai_channel, int ai_companyCode, string as_language, string as_key)
         {
 
             #region Identidicador del Método
@@ -52,7 +52,7 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`SEL_CLIENTS`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`SEL_CLIENTS`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PST_NAME".ToLower(), as_name.Trim()).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PST_CI".ToLower(), as_ci.Trim()).Direction = ParameterDirection.Input;
@@ -82,7 +82,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {
@@ -109,7 +109,7 @@ namespace API_BE_HF.Core
         /// <returns></returns>
         public static Return fns_insertUpdateClient(IConfiguration ao_config, string as_language,
           string as_name, string as_surName, string as_email, DateTime ad_birthDate, string as_ci, int ai_channel, int ai_documentTypeId, string as_direction,
-          string as_cellPhone, int ai_companyCode)
+          string as_cellPhone, int ai_companyCode, string as_key)
         {
 
             #region Identidicador del Método
@@ -139,7 +139,7 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`IU_CLIENT`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`IU_CLIENT`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PST_NAME".ToLower(), as_name.Trim()).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PST_SURNAME".ToLower(), as_surName.Trim()).Direction = ParameterDirection.Input;
@@ -154,7 +154,7 @@ namespace API_BE_HF.Core
                 lo_command.Parameters.AddWithValue("PST_LANGAGE".ToLower(), ls_language.Trim()).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -175,7 +175,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {

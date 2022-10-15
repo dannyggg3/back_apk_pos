@@ -25,13 +25,19 @@ namespace API_BE_HF.Controllers
         [HttpPost("Client")]
         public ActionResult<Return>Client(ME_Client ae_inputMessage)
         {
-            return Core.Dalc.fns_cliente(_config, ae_inputMessage.name, ae_inputMessage.ci, ae_inputMessage.channel, ae_inputMessage.companyCode, ae_inputMessage.language);
+            return Core.Dalc.fns_cliente(_config, ae_inputMessage.name, ae_inputMessage.ci, ae_inputMessage.channel, 
+                                        ae_inputMessage.companyCode, 
+                                        ae_inputMessage.language,
+                                        ae_inputMessage.key);
         }
 
         [HttpPost("InsertUpdateClient")]
         public ActionResult<Return> fns_insertUpdateClient(ME_IU_Client ae_inputMessage)
         {
-            return Core.Dalc.fns_insertUpdateClient(_config, ae_inputMessage.language, ae_inputMessage.name, ae_inputMessage.surName, ae_inputMessage.email, ae_inputMessage.birthDate, ae_inputMessage.ci, ae_inputMessage.channel, ae_inputMessage.documentTypeId, ae_inputMessage.direction, ae_inputMessage.cellPhone, ae_inputMessage.companyCode);
+            return Core.Dalc.fns_insertUpdateClient(_config, ae_inputMessage.language, ae_inputMessage.name, ae_inputMessage.surName, 
+                                                    ae_inputMessage.email, ae_inputMessage.birthDate, ae_inputMessage.ci, 
+                                                    ae_inputMessage.channel, ae_inputMessage.documentTypeId, ae_inputMessage.direction, 
+                                                    ae_inputMessage.cellPhone, ae_inputMessage.companyCode, ae_inputMessage.key);
         }
 
         [HttpPost("IdentificationType")]

@@ -25,7 +25,7 @@ namespace API_BE_HF.Controllers
         [HttpPost("Product")]
         public ActionResult<Return> fns_product(ME_FilterProduct ae_inputMessage)
         {
-            return Core.Dalc.fns_product(_config, ae_inputMessage.filter, ae_inputMessage.company, ae_inputMessage.storeCode, ae_inputMessage.businessCode, ae_inputMessage.numberOfRecords, ae_inputMessage.startIn, ae_inputMessage.language);
+            return Core.Dalc.fns_product(_config, ae_inputMessage.filter, ae_inputMessage.company, ae_inputMessage.storeCode, ae_inputMessage.businessCode, ae_inputMessage.numberOfRecords, ae_inputMessage.startIn, ae_inputMessage.language, ae_inputMessage.key);
         }
 
 
@@ -34,19 +34,20 @@ namespace API_BE_HF.Controllers
         {
             return Core.Dalc.fns_insertUpdateProduct(_config, ae_inputMessage.language, ae_inputMessage.code, 
                                 ae_inputMessage.ean, ae_inputMessage.name, ae_inputMessage.shortDetail, ae_inputMessage.description,
-                                ae_inputMessage.businessCode, ae_inputMessage.categoryCode, ae_inputMessage.price, ae_inputMessage.stock, ae_inputMessage.requestPrice, ae_inputMessage.codeTax);
+                                ae_inputMessage.businessCode, ae_inputMessage.categoryCode, ae_inputMessage.price, ae_inputMessage.stock, 
+                                ae_inputMessage.requestPrice, ae_inputMessage.codeTax, ae_inputMessage.key);
         }
 
         [HttpPost("category")]
         public ActionResult<Return> fns_category(ME_StoreCode ae_inputMessage)
         {
-            return Core.Dalc.fns_category(_config, ae_inputMessage.language, ae_inputMessage.storeCode);
+            return Core.Dalc.fns_category(_config, ae_inputMessage.language, ae_inputMessage.storeCode, ae_inputMessage.key);
         }
 
         [HttpPost("tax")]
         public ActionResult<Return> fns_tax(ME_TacCode ae_inputMessage)
         {
-            return Core.Dalc.fns_tax(_config, ae_inputMessage.company, ae_inputMessage.language);
+            return Core.Dalc.fns_tax(_config, ae_inputMessage.company, ae_inputMessage.language, ae_inputMessage.key);
         }
     }
 }

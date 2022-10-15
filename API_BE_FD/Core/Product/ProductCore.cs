@@ -31,7 +31,7 @@ namespace API_BE_HF.Core
         /// <param name="as_language"></param>
         /// <returns></returns>
         public static Return fns_product(IConfiguration ao_config, string as_filter,
-           int ai_companyCode, int ai_storeCode, int ai_businessCode, int ai_numberOfRecords, int ai_startIn, string as_language)
+           int ai_companyCode, int ai_storeCode, int ai_businessCode, int ai_numberOfRecords, int ai_startIn, string as_language, string as_key)
         {
 
             #region Identidicador del Método
@@ -56,7 +56,7 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`SEL_PRODUCT`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`SEL_PRODUCT`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PST_FILTER".ToLower(), as_filter.Trim()).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PIN_STORE_CODE".ToLower(), ai_storeCode).Direction = ParameterDirection.Input;
@@ -66,7 +66,7 @@ namespace API_BE_HF.Core
                 lo_command.Parameters.AddWithValue("PIN_START_IN".ToLower(), ai_startIn).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -87,7 +87,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {
@@ -116,7 +116,7 @@ namespace API_BE_HF.Core
         /// <returns></returns>
         public static Return fns_insertUpdateProduct(IConfiguration ao_config, string as_language, int ai_code,
           Int64 ai_ean, string as_name, string as_shortDetail, string as_description, int ai_businessCode, int ai_categoryCode, 
-          decimal ad_price, decimal ad_stock, bool ab_requestPrice, int ai_codeTax)
+          decimal ad_price, decimal ad_stock, bool ab_requestPrice, int ai_codeTax, string as_key)
         {
 
             #region Identidicador del Método
@@ -147,7 +147,7 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`IU_PRODUCT`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`IU_PRODUCT`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PID_CODE".ToLower(), ai_code).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PST_EAN".ToLower(), ai_ean).Direction = ParameterDirection.Input;
@@ -162,7 +162,7 @@ namespace API_BE_HF.Core
                 lo_command.Parameters.AddWithValue("PID_CODE_TAX".ToLower(), ai_codeTax).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -194,7 +194,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {
@@ -209,7 +209,7 @@ namespace API_BE_HF.Core
         /// <param name="ao_config"></param>
         /// <param name="as_language"></param>
         /// <returns></returns>
-        public static Return fns_category(IConfiguration ao_config, string as_language, int ai_storeCode)
+        public static Return fns_category(IConfiguration ao_config, string as_language, int ai_storeCode, string as_key)
         {
 
             #region Identidicador del Método
@@ -230,12 +230,12 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`SEL_CATEGORY`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`SEL_CATEGORY`".ToLower();
                 lo_command.Parameters.AddWithValue("PIN_CODESTORE".ToLower(), ai_storeCode).Direction = ParameterDirection.Input;
                 lo_command.CommandType = CommandType.StoredProcedure;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -256,7 +256,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {
@@ -271,7 +271,7 @@ namespace API_BE_HF.Core
         /// <param name="ai_companyCode"></param>
         /// <param name="as_language"></param>
         /// <returns></returns>
-        public static Return fns_tax(IConfiguration ao_config, int ai_companyCode, string as_language)
+        public static Return fns_tax(IConfiguration ao_config, int ai_companyCode, string as_language, string as_key)
         {
 
             #region Identidicador del Método
@@ -292,12 +292,12 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`SEL_TAX`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`SEL_TAX`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PIN_BUSINESS_CODE".ToLower(), ai_companyCode).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -318,7 +318,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {

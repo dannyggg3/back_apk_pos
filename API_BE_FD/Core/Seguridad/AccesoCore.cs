@@ -131,7 +131,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_idioma, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_idioma, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, "");
             }
         }
 
@@ -146,7 +146,7 @@ namespace API_BE_HF.Core
         /// <param name="ls_versionAPK"></param>
         /// <returns></returns>
         public static Return fns_login(IConfiguration ao_config, string as_idioma,
-           string as_login, string ls_clave, string ls_idDispositivo, string ls_versionAPK)
+           string as_login, string ls_clave, string ls_idDispositivo, string ls_versionAPK, string as_key)
         {
 
             #region Identidicador del Método
@@ -177,14 +177,14 @@ namespace API_BE_HF.Core
                 }
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`SEL_AUTENTICATION`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`SEL_AUTENTICATION`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PST_USER".ToLower(), as_login.Trim()).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PST_PASSWORD".ToLower(), ls_clave.Trim()).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PST_COUNTRY_CODE".ToLower(), ls_countryCode.Trim()).Direction = ParameterDirection.Input;
 
                // MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -336,7 +336,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_idioma, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_idioma, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {

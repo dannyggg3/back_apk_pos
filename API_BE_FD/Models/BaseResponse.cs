@@ -165,6 +165,7 @@ namespace API_BE_HF.Models
         public string Language { get; set; }
         public string VersionAPK { get; set; }
         public string Device { get; set; }
+        public string key { get; set; }
     }
 
     public class UserApiModel
@@ -288,6 +289,7 @@ namespace API_BE_HF.Models
         public int channel { get; set; }
         public int companyCode { get; set; }
         public string language { get; set; }
+        public string key { get; set; }
     }
 
     public class ME_IU_Client
@@ -303,6 +305,7 @@ namespace API_BE_HF.Models
         public int channel { get; set; }
         public int companyCode { get; set; }
         public string language { get; set; }
+        public string key { get; set; }
     }
     #endregion
 
@@ -312,6 +315,7 @@ namespace API_BE_HF.Models
     {
         public int storeCode { get; set; }
         public String language { get; set; }
+        public String key { get; set; }
 
     }
 
@@ -319,6 +323,7 @@ namespace API_BE_HF.Models
     {
         public int company { get; set; }
         public String language { get; set; }
+        public String key { get; set; }
 
     }
 
@@ -330,6 +335,8 @@ namespace API_BE_HF.Models
         public int boxCode { get; set; }
         public bool tokenized { get; set; }
         public String language { get; set; }
+        public String key { get; set; }
+
 
     }
 
@@ -342,6 +349,7 @@ namespace API_BE_HF.Models
         public int numberOfRecords { get; set; }
         public int startIn { get; set; }
         public String language { get; set; }
+        public String key { get; set; }
 
     }
 
@@ -359,6 +367,7 @@ namespace API_BE_HF.Models
         public decimal stock { get; set; }
         public bool requestPrice { get; set; }
         public int codeTax { get; set; }
+        public string key { get; set; }
 
     }
 
@@ -385,6 +394,7 @@ namespace API_BE_HF.Models
         public int boxCode { get; set; }
         public List<ME_Product> products { get; set; }
         public String language { get; set; }
+        public String key { get; set; }
 
     }
 
@@ -409,6 +419,7 @@ namespace API_BE_HF.Models
         public int userCode { get; set; }
         public bool transactionActive { get; set; }
         public String language { get; set; }
+        public String key { get; set; }
 
     }
 
@@ -424,6 +435,7 @@ namespace API_BE_HF.Models
         public string methodPayment { get; set; }
         public int codeTransactionHistory { get; set; }
         public String language { get; set; }
+        public String key { get; set; }
 
     }
     #endregion
@@ -452,6 +464,7 @@ namespace API_BE_HF.Models
         public List<ME_PayPhoneTax> Taxes { get; set; }
         public String Reference { get; set; }
         public String AdditionalData { get; set; }
+        public String key { get; set; }
     }
 
     public class ME_PayPhoneTax

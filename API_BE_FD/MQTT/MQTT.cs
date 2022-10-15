@@ -32,10 +32,10 @@ namespace API_BE_HF.MQTT
         /// </summary>
         /// <param name="iconfig"></param>
         /// <returns></returns>
-        public static async Task IniciarEscucha(IConfiguration iconfig)
+        public static async Task IniciarEscucha(IConfiguration iconfig, string as_key)
         {
             return; // Desactivar si se va usar MQTT
-            await IniciaTopicoPasoTurno(iconfig);
+            await IniciaTopicoPasoTurno(iconfig, as_key);
         }
 
         public static void SeteaManejadorHat(ChatRoomHandler ae_handlerChat)
@@ -51,7 +51,7 @@ namespace API_BE_HF.MQTT
         /// </summary>
         /// <param name="iconfig"></param>
         /// <returns></returns>
-        public static async Task IniciaTopicoPasoTurno(IConfiguration iconfig)
+        public static async Task IniciaTopicoPasoTurno(IConfiguration iconfig, string as_key)
         {
             try
             {
@@ -97,7 +97,7 @@ namespace API_BE_HF.MQTT
                     catch (Exception error)
                     {
                         Dalc.fns_insertLog(iconfig, "IniciaTopicoPasoTurno", "li_puerto: "+ li_puerto.ToString()+" | Server: "+ iconfig.GetSection("MQTT:server").Value.ToString().Trim(),
-                                           error.Message);
+                                           error.Message, as_key);
                     }
                 });
 
@@ -138,7 +138,7 @@ namespace API_BE_HF.MQTT
             }
             catch (Exception lo_excepcion)
             {
-                Utilidad.fn_excepcion(iconfig, "", "IniciaTopicoPasoTurno", "", lo_excepcion, true, 0);
+                Utilidad.fn_excepcion(iconfig, "", "IniciaTopicoPasoTurno", "", lo_excepcion, true, 0, as_key);
             }
         }
 
@@ -178,7 +178,7 @@ namespace API_BE_HF.MQTT
             }
             catch (Exception lo_excepcion)
             {
-                Utilidad.fn_excepcion(_iconfig, "", "IniciaTopicoPasoTurno", "", lo_excepcion, true, 0);
+                Utilidad.fn_excepcion(_iconfig, "", "IniciaTopicoPasoTurno", "", lo_excepcion, true, 0, "");
             }
         }
 

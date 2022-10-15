@@ -127,7 +127,7 @@ namespace API_BE_HF.Utilidades
         /// <param name="ao_exception"></param>
         /// <returns></returns>
         public static Return fn_excepcion(IConfiguration ao_config, string as_lenguage, string as_metodo, string as_parametros, Exception ao_exception, 
-            bool ab_registrarEnBase, long ai_codigoEmpresa)
+            bool ab_registrarEnBase, long ai_codigoEmpresa, string as_key)
         {
 
             String ls_idioma = (EstaVacio(as_lenguage) ? "ES" : as_lenguage);
@@ -166,7 +166,15 @@ namespace API_BE_HF.Utilidades
                 {
                     try
                     {
-                        Core.Dalc.fns_insertLog(ao_config, as_metodo.Trim().ToUpper(), as_parametros.Trim().ToUpper(), lo_retorno.value.ToString());//fn_registraLog(ao_config, 0, 0, as_metodo, "S/P", lo_retorno.value.ToString());
+                        if (as_key != null && as_key.Trim().Length > 0)
+                        {
+                            Core.Dalc.fns_insertLog(ao_config, as_metodo.Trim().ToUpper(), as_parametros.Trim().ToUpper(), lo_retorno.value.ToString(), as_key);//fn_registraLog(ao_config, 0, 0, as_metodo, "S/P", lo_retorno.value.ToString());
+                        }
+                        else
+                        {
+                            Core.Dalc.writeLogInFile("Error ["+ as_metodo.Trim().ToUpper() + " | Parámetros: "+ as_parametros.Trim().ToUpper() + "] : " +
+                                       " | MSM: " + lo_retorno.value.ToString());
+                        }
                     }
                     catch (Exception lo_excepcion)
                     {

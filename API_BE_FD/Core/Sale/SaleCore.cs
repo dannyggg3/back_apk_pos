@@ -12,6 +12,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using MySql.Data.MySqlClient;
+using RestSharp;
 
 namespace API_BE_HF.Core
 {
@@ -37,7 +38,7 @@ namespace API_BE_HF.Core
         /// <returns></returns>
         public static Return fns_insertProductsIntoSale(IConfiguration ao_config, int ai_userCode,
           int ai_clientCode, int ai_customerDefaultCode, String ai_invoice, int ai_boxUserCode, int ai_storeCode, 
-          int ai_companyCode, int ai_boxCode, List<ME_Product> ao_products, string as_language)
+          int ai_companyCode, int ai_boxCode, List<ME_Product> ao_products, string as_language, string as_key)
         {
 
             #region Identidicador del Método
@@ -51,7 +52,8 @@ namespace API_BE_HF.Core
                                   " || ai_companyCode: " + ai_companyCode.ToString() +
                                   " || ai_boxCode: " + ai_boxCode.ToString() +
                                   " || ao_products: " + JsonConvert.SerializeObject(ao_products).ToString() +
-                                  " || as_language: " + as_language.ToString();
+                                  " || as_language: " + as_language.ToString()+
+                                  " || as_key: " + as_key.ToString();
 
             String ls_language = (as_language == null || as_language.Trim().Length <= 0 ? "ES" : as_language);
             #endregion
@@ -61,11 +63,18 @@ namespace API_BE_HF.Core
 
             try
             {
+
+                Return control_invoices = fns_canSell(ao_config, as_key);
+
+                if (!control_invoices.correctProcess)
+                    return control_invoices;
+
+
                 Return lo_retorno = new Return();
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`IU_TRANSACTION_HEADER`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`IU_TRANSACTION_HEADER`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PIN_USER_CODE".ToLower(), ai_userCode).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PIN_CLIENT_CODE".ToLower(), ai_clientCode).Direction = ParameterDirection.Input;
@@ -77,7 +86,7 @@ namespace API_BE_HF.Core
                 lo_command.Parameters.AddWithValue("PIN_BOX_CODE".ToLower(), ai_boxCode).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -129,7 +138,7 @@ namespace API_BE_HF.Core
                 {
                     lo_command = new MySqlCommand();
                     lo_command.Connection = lo_conexion;
-                    lo_command.CommandText = "`0503804320001`.`IUP_WS_BOX_TRANSACTION`".ToLower();
+                    lo_command.CommandText = "`"+ as_key + "`.`IUP_WS_BOX_TRANSACTION`".ToLower();
                     lo_command.CommandType = CommandType.StoredProcedure;
 
                     lo_dataSet = new DataSet();
@@ -141,7 +150,7 @@ namespace API_BE_HF.Core
                     lo_command.Parameters.AddWithValue("PI_BARCODE".ToLower(), item.barCode).Direction = ParameterDirection.Input;
 
                     lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                    lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, false, 0, 0);
+                    lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, false, 0, 0, as_key);
 
                     if (lo_dataSet == null)
                     {
@@ -172,7 +181,7 @@ namespace API_BE_HF.Core
 
                     lo_command = new MySqlCommand();
                     lo_command.Connection = lo_conexion;
-                    lo_command.CommandText = "`0503804320001`.`UP_DEACTIVATE_TRANSACTION_PRODUCTS`".ToLower();
+                    lo_command.CommandText = "`"+ as_key + "`.`UP_DEACTIVATE_TRANSACTION_PRODUCTS`".ToLower();
                     lo_command.CommandType = CommandType.StoredProcedure;
 
                     lo_dataSet = new DataSet();
@@ -182,7 +191,7 @@ namespace API_BE_HF.Core
 
 
                     lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                    lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, false, 0, 0);
+                    lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, false, 0, 0, as_key);
                 }
                 catch
                 {
@@ -191,14 +200,14 @@ namespace API_BE_HF.Core
 
                 lo_conexion.Close();
 
-                lo_retorno = fns_activeTransaction(ao_config, li_codeTransaction, ai_userCode, ai_storeCode, ai_boxCode, as_language, true);
+                lo_retorno = fns_activeTransaction(ao_config, li_codeTransaction, ai_userCode, ai_storeCode, ai_boxCode, as_language, true, as_key, control_invoices.value.ToString());
 
                 return lo_retorno;
 
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {
@@ -217,7 +226,8 @@ namespace API_BE_HF.Core
         /// <param name="as_language"></param>
         /// <returns></returns>
         public static Return fns_activeTransaction(IConfiguration ao_config, int ai_code,
-          int ai_userCode, int ai_storeCode, int ai_boxCode, string as_language, bool ab_returnToken)
+          int ai_userCode, int ai_storeCode, int ai_boxCode, string as_language, bool ab_returnToken, string as_key,
+          string as_totalInvoices)
         {
 
             #region Identidicador del Método
@@ -237,11 +247,18 @@ namespace API_BE_HF.Core
 
             try
             {
+                if(as_totalInvoices == null || as_totalInvoices.Trim().Length <= 0)
+                {
+                    Return control_invoices = fns_canSell(ao_config, as_key);
+
+                    as_totalInvoices = control_invoices.value.ToString();
+                }
+
                 Return lo_retorno = new Return();
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`SEL_TRANSACTION`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`SEL_TRANSACTION`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PIN_CODE".ToLower(), ai_code).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PIN_USER_CODE".ToLower(), ai_userCode).Direction = ParameterDirection.Input;
@@ -249,7 +266,7 @@ namespace API_BE_HF.Core
                 lo_command.Parameters.AddWithValue("PIN_STORE_CODE".ToLower(), ai_storeCode).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -298,6 +315,8 @@ namespace API_BE_HF.Core
                     lo_transaction[0].TOKENPP = "";
                 }
 
+                lo_transaction[0].totalInvoices = as_totalInvoices;
+
                 lo_retorno.value = lo_transaction[0];
 
                 return lo_retorno;
@@ -305,7 +324,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {
@@ -325,7 +344,7 @@ namespace API_BE_HF.Core
         /// <param name="as_language"></param>
         /// <returns></returns>
         public static Return fns_deleteSale(IConfiguration ao_config, int ai_userCode,
-         int ai_storeCode, int ai_boxCode, string as_language)
+         int ai_storeCode, int ai_boxCode, string as_language, string as_key)
         {
 
             #region Identidicador del Método
@@ -348,14 +367,14 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`IU_DELETE_TRANSACTION`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`IU_DELETE_TRANSACTION`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PIN_USER_CODE".ToLower(), ai_userCode).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PIN_STORE_CODE".ToLower(), ai_storeCode).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PIN_BOX_CODE".ToLower(), ai_boxCode).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -387,7 +406,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {
@@ -407,7 +426,7 @@ namespace API_BE_HF.Core
         /// <param name="as_language"></param>
         /// <returns></returns>
         public static Return fns_validatePayTransaction(IConfiguration ao_config, int ai_codeTransaction,
-          int ai_userCode, bool ab_transactionActive, string as_language)
+          int ai_userCode, bool ab_transactionActive, string as_language, string as_key)
         {
 
             #region Identidicador del Método
@@ -430,13 +449,13 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`SEL_GET_LAST_RECORD_PAY`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`SEL_GET_LAST_RECORD_PAY`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PIN_CODE_TRANSACTION".ToLower(), ai_codeTransaction).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PIN_IN_HISTORY".ToLower(), !ab_transactionActive).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -456,7 +475,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {
@@ -484,7 +503,7 @@ namespace API_BE_HF.Core
         /// <returns></returns>
         public static Return fns_insertLogPayTransaction(IConfiguration ao_config, Int64 ai_codeTransaction,
          Int64 ai_userCode, Int64 ai_boxCode, Int64 ai_storeCode, bool ab_transactionActive, string as_log, string as_methodPayment, 
-         int as_idMethodPayment, int ai_codeTransactionHistory, string as_language)
+         int as_idMethodPayment, int ai_codeTransactionHistory, string as_language, string as_key)
         {
 
             #region Identidicador del Método
@@ -512,7 +531,7 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`IU_LOG_PAY`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`IU_LOG_PAY`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PIN_CODE_TRANSACTION".ToLower(), ai_codeTransaction).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PIN_USER_CODE".ToLower(), ai_userCode).Direction = ParameterDirection.Input;
@@ -522,7 +541,7 @@ namespace API_BE_HF.Core
                 lo_command.Parameters.AddWithValue("PIN_CODE_TRANS_HISTORY".ToLower(), ai_codeTransactionHistory).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -565,7 +584,7 @@ namespace API_BE_HF.Core
                     Return lo_retornoTemp = fns_finishTransaction(ao_config, ai_codeTransaction,
                                           ai_userCode, ai_boxCode, ai_storeCode,
                                           as_idMethodPayment, (Convert.ToDecimal(li_amount) / 100.00M),
-                                          ls_language);
+                                          ls_language, as_key);
 
                     if (!lo_retornoTemp.correctProcess)
                         ls_msm = "[FT => " + lo_retornoTemp.value.ToString()+"]";
@@ -584,7 +603,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {
@@ -606,7 +625,8 @@ namespace API_BE_HF.Core
         /// <param name="as_language"></param>
         /// <returns></returns>
         public static Return fns_finishTransaction(IConfiguration ao_config, Int64 ai_codeTransaction,
-         Int64 ai_userCode, Int64 ai_boxCode, Int64 ai_storeCode, int ai_paymentTypeCode, decimal ad_valuePayment, string as_language)
+         Int64 ai_userCode, Int64 ai_boxCode, Int64 ai_storeCode, int ai_paymentTypeCode, decimal ad_valuePayment, 
+         string as_language, string as_key)
         {
 
             #region Identidicador del Método
@@ -632,7 +652,7 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`FINISH_TRANSACTION`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`FINISH_TRANSACTION`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PIN_CODE".ToLower(), ai_codeTransaction).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PIN_USER_CODE".ToLower(), ai_userCode).Direction = ParameterDirection.Input;
@@ -642,7 +662,7 @@ namespace API_BE_HF.Core
                 lo_command.Parameters.AddWithValue("PDC_PAY_VALUE".ToLower(), ad_valuePayment).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -665,6 +685,9 @@ namespace API_BE_HF.Core
                 }
 
 
+                fns_processInvoiceTransaction(ao_config, lo_dataSet, as_key);
+
+
                 lo_retorno.correctProcess = true;
                 
                 lo_retorno.value = "OK";
@@ -674,7 +697,89 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
+            }
+            finally
+            {
+                lo_command.Dispose();
+            }
+
+        }
+
+        /// <summary>
+        /// Valida si tiene facturas disponibles 
+        /// </summary>
+        /// <param name="ao_config"></param>
+        /// <param name="as_key"></param>
+        /// <returns></returns>
+        public static Return fns_canSell(IConfiguration ao_config, string as_key)
+        {
+
+            #region Identidicador del Método
+            String ls_nombreFuncion = "fns_canSell";
+            String ls_parametros = "IConfiguration: " + (ao_config == null ? " NULL " : "OK");
+
+            String ls_language = "ES";
+            #endregion
+
+            MySqlCommand lo_command = new MySqlCommand();
+            MySqlConnection lo_conexion = new MySqlConnection(dameConexionBDD(ao_config));
+
+            string db_control = "";
+
+            try
+            {
+                db_control = ao_config.GetSection("ConexionDB:DataSourceControl").Value.ToString();
+            }
+            catch
+            {
+                db_control = "";
+            }
+
+            try
+            {
+                Return lo_retorno = new Return();
+                lo_retorno.correctProcess = false;
+
+                lo_command.Connection = lo_conexion;
+                lo_command.CommandText = "`" + db_control + "`.`CONTORL_CLIENT_INVOICES`".ToLower();
+                lo_command.CommandType = CommandType.StoredProcedure;
+                lo_command.Parameters.AddWithValue("PTE_CLIENT".ToLower(), as_key).Direction = ParameterDirection.Input;
+
+                MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
+
+                Utilidad.ColumnasCambioNombre(lo_dataSet, true);
+
+                if (lo_dataSet == null || lo_dataSet.Tables.Count <= 0 || lo_dataSet.Tables[0].Rows.Count <= 0)
+                {
+                    lo_retorno.value = "[+] Sin Facturas Disponibles, por favor recargar el Plan.";
+                    return lo_retorno;
+                }
+                else
+                {
+                    if (lo_dataSet.Tables.Count > 0 && lo_dataSet.Tables[0].Rows.Count > 0)
+                    {
+                        if (lo_dataSet.Tables[0].Rows[0][0].ToString().Equals("-9999"))
+                        {
+                            lo_retorno.correctProcess = false;
+                            lo_retorno.value = lo_dataSet.Tables[0].Rows[0][1].ToString();
+                            return lo_retorno;
+                        }
+                    }
+                }
+
+
+                lo_retorno.correctProcess = true;
+
+                lo_retorno.value = lo_dataSet.Tables[0].Rows[0]["INVOICES_SMS"].ToString(); 
+
+                return lo_retorno;
+
+            }
+            catch (Exception lo_excepcion)
+            {
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {
@@ -685,13 +790,69 @@ namespace API_BE_HF.Core
 
 
         /// <summary>
+        /// Genera la Facturación Electronica 
+        /// </summary>
+        /// <param name="ao_config"></param>
+        /// <param name="ae_dataSet"></param>
+        public static void fns_processInvoiceTransaction(IConfiguration ao_config, DataSet ae_dataSet, string as_key)
+        {
+            try
+            {
+                
+
+                if (ae_dataSet != null && ae_dataSet.Tables.Count >= 1)
+                {
+                    try
+                    {
+                        Core.Dalc.fns_insertLog(ao_config, "fns_processInvoiceTransaction", JsonConvert.SerializeObject(ae_dataSet), "Envío a Generación de Factura ["+ ae_dataSet.Tables[2].Rows[0]["REFERENCE_NO"].ToString() +"]", as_key);
+                    }
+                    catch (Exception lo_excepcion)
+                    {
+                        Utilidad.fn_excepcion(ao_config, "ES", "fns_processInvoiceTransaction-Log", JsonConvert.SerializeObject(ae_dataSet), lo_excepcion, true, 0, as_key);
+                    }
+
+                    string ls_url = "";
+
+                    try
+                    {
+                        ls_url = ae_dataSet.Tables[2].Rows[0]["URL_INVOICE"].ToString();
+                    }
+                    catch
+                    {
+                        Core.Dalc.fns_insertLog(ao_config, "fns_processInvoiceTransaction", JsonConvert.SerializeObject(ae_dataSet), "Error: No posee URL para la Generación de Factura", as_key);
+                    }
+
+
+                    var client = new RestClient(ls_url);
+                    client.Timeout = -1;
+                    var request = new RestRequest(Method.GET);
+                    request.AddHeader("Content-Type", "text/plain");
+                    request.AddHeader("Cookie", "XSRF-TOKEN=eyJpdiI6InZMNElhaFNvN3p0MVFaandDUjNYNFE9PSIsInZhbHVlIjoiQmwvbGZPdXN4NDArMGNmVlJ3djhrQWF1enNsbXFQSWd2ZThDZGp3UWtTZGtSSnNuSUgvSm0xQ0VRbU11TFlNYzJrOG9uS3FYT3J0RXBiQ1BYa0gzYUNGRkxobnBnRzB3b3VhcDN6NzJieHA2TFhPbjU5M0RDdDlQaTNmMFJkL3ciLCJtYWMiOiJiNWRkMWU0ZWU1OTcyNzNlMDllYTY1ODI3MTdjNDNmNmUzNTc0MTg3ZDAxMWU0MGRlNTViODAyN2IyOTA4NjA5IiwidGFnIjoiIn0%3D; salepropos_session=eyJpdiI6IlNHd2ptUHlEZCtoVG9uZUhFMVI3dEE9PSIsInZhbHVlIjoiQ2hpazlFQm9oVitlTlgzU2NMMDVvN2dYSFMrK2UrUkZ4R2M4djdzeGZqZ1p1bXVKaHlSNHYrMUhGQnIvUmNlOUlranVzVThDY0VISCtJank4ZGFycmxOSkZkNmt3aVNtb3FXUk1rYjBtcVhsSWtPZHpSNFdPamFuSDFyYmZBVnUiLCJtYWMiOiI5MTZhZjE5ZjIzODkxZWI5YjljNDUyZTllNTg2N2U4N2M3OWI0Nzg1ZjJlMjJkMjNkYTRjNmVlZjY3ZWVlNTk2IiwidGFnIjoiIn0%3D");
+                    var body = @" ";
+                    request.AddParameter("text/plain", body, ParameterType.RequestBody);
+                    IRestResponse response = client.Execute(request);
+                    Console.WriteLine(response.Content);
+                    Core.Dalc.fns_insertLog(ao_config, "fns_processInvoiceTransaction", JsonConvert.SerializeObject(ae_dataSet), " Proceso Factura [" + ae_dataSet.Tables[2].Rows[0]["REFERENCE_NO"].ToString() + "] | " + response.Content, as_key);
+
+                }
+
+            }
+            catch (Exception lo_excepcion)
+            {
+                Utilidad.fn_excepcion(ao_config, "ES", "fns_processInvoiceTransaction", JsonConvert.SerializeObject(ae_dataSet), lo_excepcion, true, 0, as_key);
+            }
+        }
+
+
+
+        /// <summary>
         /// Devuelve una transaccion Activa
         /// </summary>
         /// <param name="ao_config"></param>
         /// <param name="ai_codeTransaction"></param>
         /// <param name="as_language"></param>
         /// <returns></returns>
-        public static Return fns_ActiveTransaction(IConfiguration ao_config, int ai_codeTransaction, string as_language, bool ab_tokenized)
+        public static Return fns_ActiveTransaction(IConfiguration ao_config, int ai_codeTransaction, string as_language, bool ab_tokenized, string as_key)
         {
 
             #region Identidicador del Método
@@ -712,12 +873,12 @@ namespace API_BE_HF.Core
                 lo_retorno.correctProcess = false;
 
                 lo_command.Connection = lo_conexion;
-                lo_command.CommandText = "`0503804320001`.`SEL_TRANSACTION_ACTIVE`".ToLower();
+                lo_command.CommandText = "`"+ as_key + "`.`SEL_TRANSACTION_ACTIVE`".ToLower();
                 lo_command.CommandType = CommandType.StoredProcedure;
                 lo_command.Parameters.AddWithValue("PIN_CODE".ToLower(), ai_codeTransaction).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
-                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
 
                 Utilidad.ColumnasCambioNombre(lo_dataSet, true);
 
@@ -740,7 +901,7 @@ namespace API_BE_HF.Core
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
             }
             finally
             {

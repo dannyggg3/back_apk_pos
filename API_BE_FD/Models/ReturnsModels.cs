@@ -138,6 +138,8 @@ namespace API_BE_HF.Models
         public string CLIENTDEFAULTID { get; set; }
         public List<ProductTransaction> products { get; set; }
         public string TOKENPP { get; set; }  //Token PayPhone
+        public string totalInvoices { get; set; }  //Token PayPhone
+
 
         public Transaction()
         {

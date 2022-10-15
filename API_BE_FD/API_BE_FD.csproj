@@ -38,6 +38,10 @@
     <PackageReference Include="TourmalineCore.AspNetCore.JwtAuthentication.Core" Version="0.1.1" />
   </ItemGroup>
   
+  <ItemGroup>
+    <Folder Include="Logs\" />
+  </ItemGroup>
+  
   <ProjectExtensions><VisualStudio><UserProperties appsettings_1json__JsonSchema="" /></VisualStudio></ProjectExtensions>
 
 

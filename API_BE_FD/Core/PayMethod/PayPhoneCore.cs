@@ -52,7 +52,7 @@ namespace API_BE_HF.Core
           
             try
             {
-                Return rt_retornoTransaction = Core.Dalc.fns_ActiveTransaction(ao_config, int.Parse(ae_inputMessage.ClientTransactionId), ls_idioma, false);
+                Return rt_retornoTransaction = Core.Dalc.fns_ActiveTransaction(ao_config, int.Parse(ae_inputMessage.ClientTransactionId), ls_idioma, false, ae_inputMessage.key);
 
                 if (rt_retornoTransaction.correctProcess)
                 {
@@ -67,12 +67,13 @@ namespace API_BE_HF.Core
                                                              "PayPhone",
                                                              Convert.ToInt32(ao_config["Parametros:idPayPhone"]),
                                                              0,
-                                                             ls_idioma);
+                                                             ls_idioma,
+                                                             ae_inputMessage.key);
                 }
             }
             catch (Exception lo_excepcion)
             {
-                Utilidad.fn_excepcion(ao_config, ls_idioma, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0);
+                Utilidad.fn_excepcion(ao_config, ls_idioma, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, ae_inputMessage.key);
             }
             ms_retorno.ErrorCode = MS_PayPhoneCodeResponse.ProcessOK();
             ms_retorno.Response = true;
@@ -86,7 +87,7 @@ namespace API_BE_HF.Core
         /// <param name="ai_idTransaccion"></param>
         /// <param name="as_clientTransactionId"></param>
         /// <returns></returns>
-        public static Return ConfirmPay(IConfiguration ao_config, int ai_idTransaccion, string as_clientTransactionId)
+        public static Return ConfirmPay(IConfiguration ao_config, int ai_idTransaccion, string as_clientTransactionId, string as_key)
         {
             string ls_language = "ES";
             string ls_nombreFuncion = "ConfirmPay";
@@ -111,15 +112,15 @@ namespace API_BE_HF.Core
                     sl_url = "https://pay.payphonetodoesposible.com/api/button/V2/Confirm";
                 }
 
-                Core.Dalc.fns_insertLog(ao_config, ls_nombreFuncion.Trim().ToUpper(), ls_parametros.Trim().ToUpper(), "Llamada de PayPhone [Orden " + as_clientTransactionId + "]");
+                Core.Dalc.fns_insertLog(ao_config, ls_nombreFuncion.Trim().ToUpper(), ls_parametros.Trim().ToUpper(), "Llamada de PayPhone [Orden " + as_clientTransactionId + "]", as_key);
 
 
                 //Valida la Transaccion 
-                Return rt_retornoTransaction = Core.Dalc.fns_ActiveTransaction(ao_config, int.Parse(as_clientTransactionId), ls_language, true);
+                Return rt_retornoTransaction = Core.Dalc.fns_ActiveTransaction(ao_config, int.Parse(as_clientTransactionId), ls_language, true, as_key);
 
                 if (!rt_retornoTransaction.correctProcess)
                 {
-                    Core.Dalc.fns_insertLog(ao_config, ls_nombreFuncion.Trim().ToUpper(), ls_parametros.Trim().ToUpper(), "Error al Validar Transacción Activa: " + rt_retornoTransaction.value.ToString());
+                    Core.Dalc.fns_insertLog(ao_config, ls_nombreFuncion.Trim().ToUpper(), ls_parametros.Trim().ToUpper(), "Error al Validar Transacción Activa: " + rt_retornoTransaction.value.ToString(), as_key);
                     lo_retorno.value = "Error al Validar Transacción Activa: " + rt_retornoTransaction.value.ToString();
                     return lo_retorno;
                 }
@@ -129,7 +130,7 @@ namespace API_BE_HF.Core
 
                 if (ol_headerActiveTransaction.TOKENPP == null || ol_headerActiveTransaction.TOKENPP.Trim().Length <= 0)
                 {
-                    Core.Dalc.fns_insertLog(ao_config, ls_nombreFuncion.Trim().ToUpper(), ls_parametros.Trim().ToUpper(), "Error: El Cliente no Posee un Token PayPhone Asociado");
+                    Core.Dalc.fns_insertLog(ao_config, ls_nombreFuncion.Trim().ToUpper(), ls_parametros.Trim().ToUpper(), "Error: El Cliente no Posee un Token PayPhone Asociado", as_key);
                     lo_retorno.value = "Error: El Cliente no Posee un Token PayPhone Asociado";
                     return lo_retorno;
                 }
@@ -159,14 +160,14 @@ namespace API_BE_HF.Core
                                                                  "PayPhone",
                                                                  Convert.ToInt32(ao_config["Parametros:idPayPhone"]),
                                                                  0,
-                                                                 ls_language);
+                                                                 ls_language, as_key);
                 lo_retorno.correctProcess = true;
                 lo_retorno.value = lo_retornoPayPhone;
                 return lo_retorno;
             }
             catch (Exception lo_excepcion)
             {
-                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros + " | Respuesta PayPhone: " + ls_lladaPayPhone, lo_excepcion, true, 0);
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros + " | Respuesta PayPhone: " + ls_lladaPayPhone, lo_excepcion, true, 0, as_key);
             }
 
         }

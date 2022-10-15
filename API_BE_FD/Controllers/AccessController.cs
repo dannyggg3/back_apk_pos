@@ -74,15 +74,15 @@ namespace API_BE_HF.Controllers
             try
             {
 
-                string salt = BlowfishCrypter.Blowfish.GenerateSalt(
+                /*string salt = BlowfishCrypter.Blowfish.GenerateSalt(
                         new CrypterOptions()
                         {
                         {CrypterOption.Variant,BlowfishCrypterVariant.Corrected },
                         {CrypterOption.Rounds,10 }
-                        });
+                        });*/
 
                  
-                lo_retorno = Core.Dalc.fns_login(_config, ao_usuario.Language ?? "", ao_usuario.Login, ao_usuario.Password, ao_usuario.Device, ao_usuario.VersionAPK);
+                lo_retorno = Core.Dalc.fns_login(_config, ao_usuario.Language ?? "", ao_usuario.Login, ao_usuario.Password, ao_usuario.Device, ao_usuario.VersionAPK, ao_usuario.key);
 
                 return lo_retorno;
             }

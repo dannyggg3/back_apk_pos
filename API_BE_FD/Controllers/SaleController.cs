@@ -30,7 +30,8 @@ namespace API_BE_HF.Controllers
                                                         ae_inputMessage.invoice, 
                                                         ae_inputMessage.boxUserCode, ae_inputMessage.storeCode,
                                                         ae_inputMessage.companyCode, ae_inputMessage.boxCode,
-                                                        ae_inputMessage.products, ae_inputMessage.language);
+                                                        ae_inputMessage.products, ae_inputMessage.language,
+                                                        ae_inputMessage.key);
         }
 
         [HttpPost("activeTransaction")]
@@ -41,7 +42,9 @@ namespace API_BE_HF.Controllers
                                                         ae_inputMessage.storeCode,
                                                         ae_inputMessage.boxCode, 
                                                         ae_inputMessage.language,
-                                                        ae_inputMessage.tokenized);
+                                                        ae_inputMessage.tokenized,
+                                                        ae_inputMessage.key,
+                                                        "");
         }
 
         [HttpPost("deleteTransaction")]
@@ -50,7 +53,8 @@ namespace API_BE_HF.Controllers
             return Core.Dalc.fns_deleteSale(_config, ae_inputMessage.userCode,
                                                         ae_inputMessage.storeCode,
                                                         ae_inputMessage.boxCode,
-                                                        ae_inputMessage.language);
+                                                        ae_inputMessage.language,
+                                                        ae_inputMessage.key);
         }
 
         [HttpPost("validatePayTransaction")]
@@ -59,7 +63,8 @@ namespace API_BE_HF.Controllers
             return Core.Dalc.fns_validatePayTransaction(_config, ae_inputMessage.codeTransaction,
                                                         ae_inputMessage.userCode,
                                                         ae_inputMessage.transactionActive,
-                                                        ae_inputMessage.language);
+                                                        ae_inputMessage.language,
+                                                        ae_inputMessage.key);
         }
 
         [HttpPost("insertLogPayTransaction")]
@@ -74,7 +79,8 @@ namespace API_BE_HF.Controllers
                                                         ae_inputMessage.methodPayment,
                                                         ae_inputMessage.methodPaymentCode,
                                                         ae_inputMessage.codeTransactionHistory,
-                                                        ae_inputMessage.language);
+                                                        ae_inputMessage.language,
+                                                        ae_inputMessage.key);
         }
     }
 }

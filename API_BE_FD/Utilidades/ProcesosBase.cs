@@ -23,7 +23,7 @@ namespace API_BE_HF.Utilidades
         /// <param name="ai_codigoUsuario"></param>
         /// <returns></returns>
         public static DataSet procesaCommand(IConfiguration ao_config, MySqlCommand ae_command, MySqlConnection ae_conexion,
-            bool ab_cerrarConeion, int ai_codigoUsuario, long al_idEmpresa)
+            bool ab_cerrarConeion, int ai_codigoUsuario, long al_idEmpresa, string as_key)
         {
             #region Identidicador del Método
             String ls_nombreFuncion = "procesaCommand";
@@ -68,8 +68,14 @@ namespace API_BE_HF.Utilidades
             {
                 if (transaction != null) transaction.Rollback();
 
+                if(as_key == null || as_key.Trim().Length <= 0)
+                {
+                    Core.Dalc.writeLogInFile("ERROR : " +
+                                     " | MSM: No se Reconoce la Base de Datos" );
+                }
+
                 if(!ae_command.CommandText.Contains("iu_log"))
-                    Utilidad.fn_excepcion(ao_config, ls_idioma, ls_nombreFuncion, ls_parametros, lo_excepcion, true, al_idEmpresa);
+                    Utilidad.fn_excepcion(ao_config, ls_idioma, ls_nombreFuncion, ls_parametros, lo_excepcion, true, al_idEmpresa, as_key);
                 else
                 {
                     Core.Dalc.writeLogInFile("ERROR : " +
