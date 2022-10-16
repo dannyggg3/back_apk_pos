@@ -191,6 +191,25 @@ namespace API_BE_HF.Models
 
     }
 
+
+    public class ReportSales
+    {
+        public String INVOICE { get; set; }
+        public String NAME { get; set; }
+        public String DOCUMENT_TYPE { get; set; }
+        public String DOCUMENT_ID { get; set; }
+        public String DATE { get; set; }
+        public decimal TOTAL { get; set; }
+        public String ACCESS_KEY { get; set; }
+          
+
+        public ReportSales()
+        {
+
+        }
+
+    }
+
     public class OtherTransactionPay
     {
         public String method { get; set; }

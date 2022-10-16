@@ -527,6 +527,35 @@ namespace API_BE_HF.Core
 
             try
             {
+               
+                bool lb_finishTransaction = false;
+
+                int li_amount = 0;
+                if (as_methodPayment.ToUpper().Equals("PayPhone".ToUpper()) || as_idMethodPayment == Convert.ToInt32(ao_config["Parametros:idPayPhone"]))
+                {
+                    TransactionPay lo_transaction = System.Text.Json.JsonSerializer.Deserialize<TransactionPay>(as_log);
+
+                    //Transacción Aprobada - Se finaliza la transacción
+                    if (lo_transaction.statusCode == 3)
+                    {
+                        lb_finishTransaction = true;
+                        li_amount = lo_transaction.amount;
+                    }
+
+                }
+                else
+                {
+                    //OtherTransactionPay
+                    OtherTransactionPay lo_transaction = System.Text.Json.JsonSerializer.Deserialize<OtherTransactionPay>(as_log);
+
+                    //Transacción Aprobada - Se finaliza la transacción
+                    if (lo_transaction.finish)
+                    {
+                        lb_finishTransaction = true;
+                        li_amount = lo_transaction.amount;
+                    }
+                }
+
                 Return lo_retorno = new Return();
                 lo_retorno.correctProcess = false;
 
@@ -539,6 +568,8 @@ namespace API_BE_HF.Core
                 lo_command.Parameters.AddWithValue("PST_LOG".ToLower(), as_log).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PST_METHOD".ToLower(), as_methodPayment).Direction = ParameterDirection.Input;
                 lo_command.Parameters.AddWithValue("PIN_CODE_TRANS_HISTORY".ToLower(), ai_codeTransactionHistory).Direction = ParameterDirection.Input;
+                lo_command.Parameters.AddWithValue("PIN_AMOUNT".ToLower(), (Convert.ToDecimal(li_amount) / 100.00M)).Direction = ParameterDirection.Input;
+                lo_command.Parameters.AddWithValue("PIN_CODE_METHOD_PAY".ToLower(), as_idMethodPayment).Direction = ParameterDirection.Input;
 
                 MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
                 DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
@@ -551,32 +582,7 @@ namespace API_BE_HF.Core
                     return lo_retorno;
                 }
 
-                bool lb_finishTransaction = false;
-                int li_amount = 0;
-                if(as_methodPayment.ToUpper().Equals("PayPhone".ToUpper()) || as_idMethodPayment == Convert.ToInt32(ao_config["Parametros:idPayPhone"]))
-                {
-                    TransactionPay lo_transaction = System.Text.Json.JsonSerializer.Deserialize<TransactionPay>(as_log);
-
-                    //Transacción Aprobada - Se finaliza la transacción
-                    if (lo_transaction.statusCode == 3)
-                    {
-                        lb_finishTransaction = true;
-                        li_amount = lo_transaction.amount;
-                    }
-                     
-                }
-                else
-                {
-                    //OtherTransactionPay
-                    OtherTransactionPay lo_transaction = System.Text.Json.JsonSerializer.Deserialize<OtherTransactionPay>(as_log);
-
-                    //Transacción Aprobada - Se finaliza la transacción
-                    if (lo_transaction.finish)
-                    {
-                        lb_finishTransaction = true;
-                        li_amount = lo_transaction.amount; 
-                    }
-                }
+                
                 string ls_msm = "";
 
                 if (lb_finishTransaction)
@@ -826,12 +832,8 @@ namespace API_BE_HF.Core
                     var client = new RestClient(ls_url);
                     client.Timeout = -1;
                     var request = new RestRequest(Method.GET);
-                    request.AddHeader("Content-Type", "text/plain");
-                    request.AddHeader("Cookie", "XSRF-TOKEN=eyJpdiI6InZMNElhaFNvN3p0MVFaandDUjNYNFE9PSIsInZhbHVlIjoiQmwvbGZPdXN4NDArMGNmVlJ3djhrQWF1enNsbXFQSWd2ZThDZGp3UWtTZGtSSnNuSUgvSm0xQ0VRbU11TFlNYzJrOG9uS3FYT3J0RXBiQ1BYa0gzYUNGRkxobnBnRzB3b3VhcDN6NzJieHA2TFhPbjU5M0RDdDlQaTNmMFJkL3ciLCJtYWMiOiJiNWRkMWU0ZWU1OTcyNzNlMDllYTY1ODI3MTdjNDNmNmUzNTc0MTg3ZDAxMWU0MGRlNTViODAyN2IyOTA4NjA5IiwidGFnIjoiIn0%3D; salepropos_session=eyJpdiI6IlNHd2ptUHlEZCtoVG9uZUhFMVI3dEE9PSIsInZhbHVlIjoiQ2hpazlFQm9oVitlTlgzU2NMMDVvN2dYSFMrK2UrUkZ4R2M4djdzeGZqZ1p1bXVKaHlSNHYrMUhGQnIvUmNlOUlranVzVThDY0VISCtJank4ZGFycmxOSkZkNmt3aVNtb3FXUk1rYjBtcVhsSWtPZHpSNFdPamFuSDFyYmZBVnUiLCJtYWMiOiI5MTZhZjE5ZjIzODkxZWI5YjljNDUyZTllNTg2N2U4N2M3OWI0Nzg1ZjJlMjJkMjNkYTRjNmVlZjY3ZWVlNTk2IiwidGFnIjoiIn0%3D");
-                    var body = @" ";
-                    request.AddParameter("text/plain", body, ParameterType.RequestBody);
+                    //request.AddHeader("Cookie", "XSRF-TOKEN=eyJpdiI6IlJNTkYyYWNtTnZxZGpzaXluZ2pBVXc9PSIsInZhbHVlIjoiV25YVmFHaUl2aERxMTZBdDNycWQ3TUF0cElQVTNFVCtvb3NWU09oalpBZkVFMWN6RUh0MnF5RjdmemRqR2dFaXlYNGl1L2hGaXhNYUdPM1R4aHhMblpaaFM3SndZTXMvdVlJblBiZ2RYZ2RpRVdhYkR6VWJkaEV0S2tpNHoxK0QiLCJtYWMiOiIwMWQzMTIzOTRlMjQyOTgyOWU2YWY2MzNiM2RhMTEwMWNmOTI5YmFjOGFhMDliZWNlN2ZhODgxZDdjNDIxNDM0IiwidGFnIjoiIn0%3D; salepropos_session=eyJpdiI6ImJqNXBzWEdndkFhVnUrU3YxQWUvdHc9PSIsInZhbHVlIjoiNlc5UjhuRXB0UHhNOHF1VlNwUHc3bWt1cVFkQUx5cjlCd2tZclRqVnJ6STd0WWZuN0l6c2xDb2RwRTczdnI0Q2p1ZlloU0VBVWpqL3ltMHEya291dG03Q24rN3ozRlBLcjZLNUdnZURXcVRNQWdxdzBTaXlVZzNlVHRJK1drdGIiLCJtYWMiOiJhMTJlMGU0NDFiM2RhNjIzYzQxMDI5OTk1MTdhNzdkY2E2ODkxOGYwYTk4YjA3MGRmY2NhYmM4NmFmZDBhYWZjIiwidGFnIjoiIn0%3D");
                     IRestResponse response = client.Execute(request);
-                    Console.WriteLine(response.Content);
                     Core.Dalc.fns_insertLog(ao_config, "fns_processInvoiceTransaction", JsonConvert.SerializeObject(ae_dataSet), " Proceso Factura [" + ae_dataSet.Tables[2].Rows[0]["REFERENCE_NO"].ToString() + "] | " + response.Content, as_key);
 
                 }
@@ -910,5 +912,82 @@ namespace API_BE_HF.Core
 
         }
 
+
+        /// <summary>
+        /// Retorna las ventas realizadas
+        /// </summary>
+        /// <param name="ao_config"></param>
+        /// <param name="ad_starDate"></param>
+        /// <param name="ad_endDate"></param>
+        /// <param name="as_fiter_client"></param>
+        /// <param name="as_fiter_invoice"></param>
+        /// <param name="as_language"></param>
+        /// <param name="as_key"></param>
+        /// <returns></returns>
+        public static Return fns_reportSales(IConfiguration ao_config, DateTime ad_starDate, DateTime ad_endDate,
+          string as_fiter_client, string as_fiter_invoice, string as_language, string as_key)
+        {
+
+            as_fiter_client = Utilidad.EstaVacio(as_fiter_client) ? "" : as_fiter_client;
+            as_fiter_invoice = Utilidad.EstaVacio(as_fiter_invoice) ? "" : as_fiter_invoice;
+
+            #region Identidicador del Método
+            String ls_nombreFuncion = "fns_reportSales";
+            String ls_parametros = "IConfiguration: " + (ao_config == null ? " NULL " : "OK") +
+                                  " || ad_starDate: " + ad_starDate.ToString() +
+                                  " || ad_endDate: " + ad_endDate.ToString() +
+                                  " || as_fiter_client: " + as_fiter_client +
+                                  " || as_fiter_invoice: " + as_fiter_invoice +
+                                  " || as_language: " + (as_language == null ? "NULL" : as_language.Trim());
+
+            String ls_language = (as_language == null || as_language.Trim().Length <= 0 ? "ES" : as_language);
+            #endregion
+
+            MySqlCommand lo_command = new MySqlCommand();
+            MySqlConnection lo_conexion = new MySqlConnection(dameConexionBDD(ao_config));
+
+            try
+            {
+                Return lo_retorno = new Return();
+                lo_retorno.correctProcess = false;
+
+                lo_command.Connection = lo_conexion;
+                lo_command.CommandText = "`" + as_key + "`.`SEL_TRANSACTION_REPORT`".ToLower();
+                lo_command.CommandType = CommandType.StoredProcedure;
+                lo_command.Parameters.AddWithValue("PST_START_DATE".ToLower(), ad_starDate).Direction = ParameterDirection.Input;
+                lo_command.Parameters.AddWithValue("PST_END_DATE".ToLower(), ad_endDate).Direction = ParameterDirection.Input;
+                lo_command.Parameters.AddWithValue("PIN_FITER_CLIENT".ToLower(), as_fiter_client).Direction = ParameterDirection.Input;
+                lo_command.Parameters.AddWithValue("PIN_FITER_INVOICE".ToLower(), as_fiter_invoice).Direction = ParameterDirection.Input;
+
+                MySqlDataAdapter lo_dataAdapter = new MySqlDataAdapter(lo_command);
+                DataSet lo_dataSet = ProcesosBase.procesaCommand(ao_config, lo_command, lo_conexion, true, 0, 0, as_key);
+
+                Utilidad.ColumnasCambioNombre(lo_dataSet, true);
+
+                if (lo_dataSet == null || lo_dataSet.Tables.Count <= 0 || lo_dataSet.Tables[0].Rows.Count <= 0)
+                {
+                    lo_retorno.value = "No se encontraron ventas realizadas";
+                    return lo_retorno;
+                }
+
+
+                lo_retorno.correctProcess = true;
+                List<ReportSales> lo_transaction = System.Text.Json.JsonSerializer.Deserialize<List<ReportSales>>(JsonConvert.SerializeObject(lo_dataSet.Tables[0]));
+
+                lo_retorno.value = lo_transaction;
+
+                return lo_retorno;
+
+            }
+            catch (Exception lo_excepcion)
+            {
+                return Utilidad.fn_excepcion(ao_config, ls_language, ls_nombreFuncion, ls_parametros, lo_excepcion, true, 0, as_key);
+            }
+            finally
+            {
+                lo_command.Dispose();
+            }
+
+        }
     }
 }

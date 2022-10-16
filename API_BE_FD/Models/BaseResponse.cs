@@ -438,6 +438,17 @@ namespace API_BE_HF.Models
         public String key { get; set; }
 
     }
+
+    public class ME_FilterRepor
+    {
+        public DateTime starDate { get; set; }
+        public DateTime endDate { get; set; }
+        public String filterClient { get; set; }
+        public String filterInvoice { get; set; }
+        public String key { get; set; }
+        public String language { get; set; }
+
+    }
     #endregion
 
     #region PayPhone

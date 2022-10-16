@@ -82,5 +82,18 @@ namespace API_BE_HF.Controllers
                                                         ae_inputMessage.language,
                                                         ae_inputMessage.key);
         }
+
+        [HttpPost("reportSales")]
+        public ActionResult<Return> fns_reportSales(ME_FilterRepor ae_inputMessage)
+        {
+            return Core.Dalc.fns_reportSales(_config, ae_inputMessage.starDate,
+                                                        ae_inputMessage.endDate,
+                                                        ae_inputMessage.filterClient,
+                                                        ae_inputMessage.filterInvoice,
+                                                        ae_inputMessage.language,
+                                                        ae_inputMessage.key);
+        }
+
+        
     }
 }
